@@ -134,9 +134,10 @@
 
     <header>
         <h1>Primrose</h1>
-        <div class="auth-buttons">
+                <div class="auth-buttons">
             <button id="loginBtn">Войти</button>
             <button id="adminBtn" style="display:none;">Админ-панель</button>
+            <button onclick="checkout()">Оформить заказ</button>
         </div>
     </header>
 
@@ -193,7 +194,42 @@
             alert('Цветок добавлен в корзину! Всего в корзине: ' + cart.length);
             console.log("Корзина:", cart);
         }
+        // функция для оформления заказа
+        async function checkout() {
+            if (cart.length === 0) {
+                alert("Корзина пуста!");
+                return;
+            }
 
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert("Вы не авторизованы! Перенаправляем на вход.");
+                window.location.href = '/static/login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(cart)
+                });
+
+                if (response.ok) {
+                    alert("Заказ успешно оформлен!");
+                    cart = []; // очищаем корзину
+                } else {
+                    const err = await response.text();
+                    alert("Ошибка: " + err);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Ошибка сети");
+            }
+        }
         loadFlowers();
     </script>
 </body>
