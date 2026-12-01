@@ -5,41 +5,42 @@ import (
 	"net/http"
 
 	"Primrose/handles"
+	"Primrose/middle"
 	"Primrose/repo"
 )
 
 func main() {
-	// подключаемся к базе
+	// подключение к базе
 	r := repo.New()
 	defer r.DB.Close()
 	r.InitTables()
 
-	// создаем обработчики и передаем им базу
+	// обработчики
 	h := handles.New(r)
 
-	// настраиваем маршруты (роутер)
+	// маршруты
 	mux := http.NewServeMux()
 
-	// маршрут для списка цветов
-	mux.HandleFunc("/api/flowers", func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case http.MethodGet:
-			h.ListFlowers(w, r)
-		case http.MethodPost:
-			h.CreateFlower(w, r)
-		default:
-			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
-		}
-	})
+	// регистрация и вход
+	mux.HandleFunc("/api/register", h.Register)
+	mux.HandleFunc("/api/login", h.Login)
 
-	// маршрут для действий с конкретным цветком
-	mux.HandleFunc("/api/flowers/", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodDelete {
-			h.DeleteFlower(w, r)
+	// список цветов
+	mux.HandleFunc("/api/flowers", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			h.ListFlowers(w, r)
 		} else {
 			http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
 		}
 	})
+
+	// создание цветка (только админ)
+	createFlowerHandler := http.HandlerFunc(h.CreateFlower)
+	mux.Handle("/api/admin/flowers", middle.Auth(middle.AdminOnly(createFlowerHandler)))
+
+	// удаление цветка (только админ)
+	deleteFlowerHandler := http.HandlerFunc(h.DeleteFlower)
+	mux.Handle("/api/admin/flowers/", middle.Auth(middle.AdminOnly(deleteFlowerHandler)))
 
 	// запуск сервера
 	log.Println("Сервер запущен на http://localhost:8080")
