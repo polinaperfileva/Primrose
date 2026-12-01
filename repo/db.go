@@ -4,7 +4,9 @@ import (
 	"database/sql"
 	"log"
 
-	_ "github.com/lib/pq" // драйвер для PostgreSQL
+	"Primrose/secret"
+
+	_ "github.com/lib/pq"
 )
 
 type Repo struct {
@@ -66,4 +68,13 @@ func (r *Repo) InitTables() {
 		}
 	}
 	log.Println("Все таблицы успешно проверены/созданы!")
+
+	// Создаем админа, если его нет
+	var count int
+	r.DB.QueryRow("SELECT COUNT(*) FROM users WHERE role = 'admin'").Scan(&count)
+	if count == 0 {
+		hash, _ := secret.HashPassword("admin123") // Используем функцию из secret
+		r.DB.Exec("INSERT INTO users (login, password_hash, role) VALUES ('admin', $1, 'admin')", hash)
+		log.Println("Создан администратор: логин 'admin', пароль 'admin123'")
+	}
 }

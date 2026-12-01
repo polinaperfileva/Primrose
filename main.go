@@ -10,22 +10,22 @@ import (
 )
 
 func main() {
-	// подключение к базе
+	// 1. Подключаемся к базе.
 	r := repo.New()
 	defer r.DB.Close()
 	r.InitTables()
 
-	// обработчики
+	// 2. Создаем обработчики.
 	h := handles.New(r)
 
-	// маршруты
+	// 3. Настраиваем маршруты.
 	mux := http.NewServeMux()
 
-	// регистрация и вход
+	// Регистрация и вход
 	mux.HandleFunc("/api/register", h.Register)
 	mux.HandleFunc("/api/login", h.Login)
 
-	// список цветов
+	// Список цветов
 	mux.HandleFunc("/api/flowers", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			h.ListFlowers(w, r)
@@ -34,15 +34,15 @@ func main() {
 		}
 	})
 
-	// создание цветка (только админ)
+	// Создание цветка (только админ)
 	createFlowerHandler := http.HandlerFunc(h.CreateFlower)
 	mux.Handle("/api/admin/flowers", middle.Auth(middle.AdminOnly(createFlowerHandler)))
 
-	// удаление цветка (только админ)
+	// Удаление цветка (только админ)
 	deleteFlowerHandler := http.HandlerFunc(h.DeleteFlower)
 	mux.Handle("/api/admin/flowers/", middle.Auth(middle.AdminOnly(deleteFlowerHandler)))
 
-	// запуск сервера
+	// 4. Запускаем сервер.
 	log.Println("Сервер запущен на http://localhost:8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
 		log.Fatal("Ошибка запуска сервера:", err)
