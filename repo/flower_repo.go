@@ -26,7 +26,7 @@ func (r *Repo) ListFlowers() ([]domain.Flower, error) {
 	}
 	defer rows.Close()
 
-	var flowers []domain.Flower
+	flowers := []domain.Flower{}
 	for rows.Next() {
 		var f domain.Flower
 		err := rows.Scan(&f.ID, &f.Name, &f.Price, &f.Stock, &f.Description)

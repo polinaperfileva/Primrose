@@ -7,8 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
     <style>
         :root {
-            --burgundy: #4A0E17; /* Глубокий бордовый */
-            --light-pink: #FDF3F4; /* Нежно-розовый фон */
+            --burgundy: #4A0E17; 
+            --light-pink: #FDF3F4; 
             --white: #ffffff;
             --text-dark: #333333;
         }
@@ -142,34 +142,55 @@
 
     <div class="container">
         <div class="catalog" id="catalog">
-            <!-- Здесь будут карточки цветов -->
+            
         </div>
     </div>
 
-    <script>
-        // Временные данные для проверки дизайна (потом заменим на запрос к серверу)
-        const flowers = [
-            { id: 1, name: "Алая роза", price: 350, description: "Классика для признания в любви.", image: "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=500&q=80" },
-            { id: 2, name: "Белый пион", price: 420, description: "Нежный и пышный, как облако.", image: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?w=500&q=80" },
-            { id: 3, name: "Букет Примул", price: 500, description: "Весеннее настроение в каждом лепестке.", image: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=500&q=80" }
-        ];
+        <script>
+        // функция для загрузки цветов с сервера
+        async function loadFlowers() {
+            try {
+                const response = await fetch('/api/flowers');
+                if (!response.ok) {
+                    throw new Error('Ошибка сети');
+                }
+                
+                const flowers = await response.json();
+                const catalog = document.getElementById('catalog');
+                
+                catalog.innerHTML = '';
 
-        const catalog = document.getElementById('catalog');
+                if (flowers.length === 0) {
+                    catalog.innerHTML = '<p style="grid-column: 1/-1; text-align: center; font-size: 1.2rem;">Пока цветов нет. Зайдите позже!</p>';
+                    return;
+                }
 
-        flowers.forEach(f => {
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `
-                <img src="${f.image}" alt="${f.name}">
-                <div class="card-content">
-                    <h2 class="card-title">${f.name}</h2>
-                    <div class="card-price">${f.price} ₽</div>
-                    <p class="card-desc">${f.description}</p>
-                    <button class="buy-btn" onclick="alert('Купить: ${f.name}')">В корзину</button>
-                </div>
-            `;
-            catalog.appendChild(card);
-        });
+                flowers.forEach(f => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <img src="https://images.unsplash.com/photo-1548586196-aa5803b77379?w=500&q=80" alt="${f.name}">
+                        <div class="card-content">
+                            <h2 class="card-title">${f.name}</h2>
+                            <div class="card-price">${f.price} ₽</div>
+                            <p class="card-desc">${f.description}</p>
+                            <button class="buy-btn" onclick="buyFlower(${f.id})">В корзину</button>
+                        </div>
+                    `;
+                    catalog.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+                document.getElementById('catalog').innerHTML = '<p>Не удалось загрузить цветы.</p>';
+            }
+        }
+
+        // временная функция для кнопки "Купить"
+        function buyFlower(id) {
+            alert('Вы добавили цветок с ID: ' + id + ' в корзину');
+        }
+
+        loadFlowers();
     </script>
 </body>
 </html>
