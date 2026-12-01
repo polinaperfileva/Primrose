@@ -185,9 +185,13 @@
             }
         }
 
-        // временная функция для кнопки "Купить"
+        
+        let cart = [];
+
         function buyFlower(id) {
-            alert('Вы добавили цветок с ID: ' + id + ' в корзину');
+            cart.push({ flower_id: id, quantity: 1 });
+            alert('Цветок добавлен в корзину! Всего в корзине: ' + cart.length);
+            console.log("Корзина:", cart);
         }
 
         loadFlowers();
