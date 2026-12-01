@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Primrose — Цветочный магазин</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400&display=swap"
+        rel="stylesheet">
     <style>
         :root {
-            --burgundy: #4A0E17; 
-            --light-pink: #FDF3F4; 
+            --burgundy: #4A0E17;
+            --light-pink: #FDF3F4;
             --white: #ffffff;
             --text-dark: #333333;
         }
@@ -28,7 +31,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
 
         h1 {
@@ -71,7 +74,7 @@
             background: var(--white);
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
             transition: transform 0.3s;
             display: flex;
             flex-direction: column;
@@ -128,13 +131,36 @@
         .buy-btn:hover {
             background-color: #6b1421;
         }
+
+        /* адаптивность для телефонов */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
+            }
+
+            .auth-buttons {
+                margin-top: 15px;
+            }
+
+            .catalog {
+                grid-template-columns: 1fr;
+                /* одна колонка на телефоне */
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
     </style>
 </head>
+
 <body>
 
     <header>
         <h1>Primrose</h1>
-                <div class="auth-buttons">
+        <div class="auth-buttons">
             <button id="loginBtn">Войти</button>
             <button id="adminBtn" style="display:none;">Админ-панель</button>
             <button onclick="checkout()">Оформить заказ</button>
@@ -143,11 +169,11 @@
 
     <div class="container">
         <div class="catalog" id="catalog">
-            
+
         </div>
     </div>
 
-        <script>
+    <script>
         // функция для загрузки цветов с сервера
         async function loadFlowers() {
             try {
@@ -155,10 +181,10 @@
                 if (!response.ok) {
                     throw new Error('Ошибка сети');
                 }
-                
+
                 const flowers = await response.json();
                 const catalog = document.getElementById('catalog');
-                
+
                 catalog.innerHTML = '';
 
                 if (flowers.length === 0) {
@@ -186,7 +212,7 @@
             }
         }
 
-        
+
         let cart = [];
 
         function buyFlower(id) {
@@ -233,4 +259,5 @@
         loadFlowers();
     </script>
 </body>
+
 </html>
