@@ -20,6 +20,8 @@ func main() {
 
 	// настраиваем маршруты
 	mux := http.NewServeMux()
+	// статические файлы из папки static
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
 
 	// регистрация и вход
 	mux.HandleFunc("/api/register", h.Register)
