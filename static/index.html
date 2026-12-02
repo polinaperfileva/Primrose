@@ -217,19 +217,19 @@
 
         function buyFlower(id) {
             cart.push({ flower_id: id, quantity: 1 });
-            alert('Цветок добавлен в корзину! Всего в корзине: ' + cart.length);
+            showToast('Цветок добавлен в корзину! Всего в корзине: ' + cart.length);
             console.log("Корзина:", cart);
         }
         // функция для оформления заказа
         async function checkout() {
             if (cart.length === 0) {
-                alert("Корзина пуста!");
+                showToast("Корзина пуста!");
                 return;
             }
 
             const token = localStorage.getItem('token');
             if (!token) {
-                alert("Вы не авторизованы! Перенаправляем на вход.");
+                showToast("Вы не авторизованы! Перенаправляем на вход.");
                 window.location.href = '/static/login.html';
                 return;
             }
@@ -245,16 +245,40 @@
                 });
 
                 if (response.ok) {
-                    alert("Заказ успешно оформлен!");
+                    showToast("Заказ успешно оформлен!");
                     cart = []; // очищаем корзину
                 } else {
                     const err = await response.text();
-                    alert("Ошибка: " + err);
+                    showToast("Ошибка: " + err);
                 }
             } catch (err) {
                 console.error(err);
-                alert("Ошибка сети");
+                showToast("Ошибка сети");
             }
+        }
+        // функция для показа красивого уведомления
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.innerText = message;
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.right = '20px';
+            toast.style.backgroundColor = isError ? '#d32f2f' : '#4A0E17';
+            toast.style.color = 'white';
+            toast.style.padding = '15px 25px';
+            toast.style.borderRadius = '8px';
+            toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+            toast.style.zIndex = '9999';
+            toast.style.fontFamily = 'Roboto, sans-serif';
+            toast.style.transition = 'opacity 0.5s';
+
+            document.body.appendChild(toast);
+
+            // Исчезает через 3 секунды
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
         }
         loadFlowers();
     </script>
