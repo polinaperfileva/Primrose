@@ -44,7 +44,8 @@ func (r *Repo) InitTables() {
 			name VARCHAR(100) NOT NULL,
 			price DECIMAL(10,2) NOT NULL,
 			stock INT NOT NULL DEFAULT 0,
-			description TEXT
+			description TEXT,
+			image_url TEXT
 		);`,
 		// таблица заказов
 		`CREATE TABLE IF NOT EXISTS orders (

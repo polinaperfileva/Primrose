@@ -2,16 +2,15 @@ package repo
 
 import (
 	"Primrose/domain"
-	"database/sql"
 )
 
 // добавляет новый цветок в бд
 func (r *Repo) CreateFlower(f *domain.Flower) (int, error) {
 	var id int
-	query := `INSERT INTO flowers (name, price, stock, description) 
-			  VALUES ($1, $2, $3, $4) RETURNING id`
+	query := `INSERT INTO flowers (name, price, stock, description, image_url) 
+			  VALUES ($1, $2, $3, $4, $5) RETURNING id`
 
-	err := r.DB.QueryRow(query, f.Name, f.Price, f.Stock, f.Description).Scan(&id)
+	err := r.DB.QueryRow(query, f.Name, f.Price, f.Stock, f.Description, f.ImageURL).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
@@ -20,7 +19,7 @@ func (r *Repo) CreateFlower(f *domain.Flower) (int, error) {
 
 // получает список всех цветов
 func (r *Repo) ListFlowers() ([]domain.Flower, error) {
-	rows, err := r.DB.Query("SELECT id, name, price, stock, description FROM flowers")
+	rows, err := r.DB.Query("SELECT id, name, price, stock, description, image_url FROM flowers")
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +28,7 @@ func (r *Repo) ListFlowers() ([]domain.Flower, error) {
 	flowers := []domain.Flower{}
 	for rows.Next() {
 		var f domain.Flower
-		err := rows.Scan(&f.ID, &f.Name, &f.Price, &f.Stock, &f.Description)
+		err := rows.Scan(&f.ID, &f.Name, &f.Price, &f.Stock, &f.Description, &f.ImageURL)
 		if err != nil {
 			return nil, err
 		}
@@ -41,13 +40,10 @@ func (r *Repo) ListFlowers() ([]domain.Flower, error) {
 // получает один цветок по его ID
 func (r *Repo) GetFlowerByID(id int) (*domain.Flower, error) {
 	var f domain.Flower
-	query := `SELECT id, name, price, stock, description FROM flowers WHERE id = $1`
+	query := `SELECT id, name, price, stock, description, image_url FROM flowers WHERE id = $1`
 
-	err := r.DB.QueryRow(query, id).Scan(&f.ID, &f.Name, &f.Price, &f.Stock, &f.Description)
+	err := r.DB.QueryRow(query, id).Scan(&f.ID, &f.Name, &f.Price, &f.Stock, &f.Description, &f.ImageURL)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil // Цветок не найден
-		}
 		return nil, err
 	}
 	return &f, nil

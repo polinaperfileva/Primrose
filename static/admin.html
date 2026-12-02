@@ -116,7 +116,7 @@
             </div>
             <button type="submit">Добавить</button>
         </form>
-        
+
         <h2 style="font-family: 'Playfair Display', serif; color: var(--burgundy); margin-top: 40px;">Список заказов
         </h2>
         <div id="ordersList">
@@ -133,6 +133,21 @@
         if (!token) {
             alert("Вы не авторизованы! Перенаправляем на страницу входа.");
             window.location.href = '/static/login.html';
+        } else {
+            // расшифровываем токен, чтобы узнать роль
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+
+                // если роль не 'admin' — выкидываем на витрину
+                if (payload.role !== 'admin') {
+                    alert("Доступ запрещен! Только для администраторов.");
+                    window.location.href = '/static/index.html';
+                }
+            } catch (e) {
+                // Если токен битый — на вход
+                localStorage.removeItem('token');
+                window.location.href = '/static/login.html';
+            }
         }
 
         document.getElementById('addFlowerForm').addEventListener('submit', async (e) => {

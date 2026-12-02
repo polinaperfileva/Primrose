@@ -37,6 +37,7 @@ type Flower struct {
 	Price       float64 `json:"price"`
 	Stock       int     `json:"stock"`
 	Description string  `json:"description"`
+	ImageURL    string  `json:"image_url"`
 }
 
 // метод структуры Flower (красиво выводит цену)

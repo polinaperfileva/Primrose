@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primrose — Регистрация</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --burgundy: #4A0E17;
+            --light-pink: #FDF3F4;
+            --white: #ffffff;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--light-pink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .register-box {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--burgundy);
+            text-align: center;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--burgundy);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #6b1421;
+        }
+        #error {
+            color: red;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        .link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--burgundy);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-box">
+        <h1>Регистрация в Primrose</h1>
+        
+        <form id="registerForm">
+            <div class="form-group">
+                <input type="text" id="login" placeholder="Придумайте логин" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Придумайте пароль" required>
+            </div>
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        
+        <p id="error"></p>
+        <a href="/static/login.html" class="link">Уже есть аккаунт? Войти</a>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                login: document.getElementById('login').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert("Регистрация прошла успешно! Теперь войдите.");
+                    window.location.href = '/static/login.html';
+                } else {
+                    const err = await response.text();
+                    document.getElementById('error').innerText = err || "Ошибка регистрации";
+                }
+            } catch (err) {
+                document.getElementById('error').innerText = "Ошибка сети";
+            }
+        });
+    </script>
+</body>
+</html>
