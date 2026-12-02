@@ -162,6 +162,7 @@
         <h1>Primrose</h1>
         <div class="auth-buttons">
             <button id="loginBtn">Войти</button>
+            <button id="logoutBth" style="display:none;">Выйти</button>
             <button id="adminBtn" style="display:none;">Админ-панель</button>
             <button onclick="checkout()">Оформить заказ</button>
         </div>
@@ -282,8 +283,40 @@
         }
         loadFlowers();
         // кнопка "Войти"
-        document.getElementById('loginBtn').addEventListener('click', () => {
+        // логика для шапки
+        const token = localStorage.getItem('token');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const adminBtn = document.getElementById('adminBtn');
+
+        if (token) {
+            // если токен есть — скрываем "Войти", показываем "Выйти"
+            loginBtn.style.display = 'none';
+            logoutBtn.style.display = 'inline-block';
+
+            // если админ — показываем кнопку админки
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                if (payload.role === 'admin') {
+                    adminBtn.style.display = 'inline-block';
+                }
+            } catch (e) { }
+        } else {
+            // если токена нет — показываем "Войти"
+            loginBtn.style.display = 'inline-block';
+        }
+
+        loginBtn.addEventListener('click', () => {
             window.location.href = '/static/login.html';
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.reload();
+        });
+
+        adminBtn.addEventListener('click', () => {
+            window.location.href = '/static/admin.html';
         });
     </script>
 </body>
