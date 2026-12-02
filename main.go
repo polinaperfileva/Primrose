@@ -52,6 +52,10 @@ func main() {
 	deleteFlowerHandler := http.HandlerFunc(h.DeleteFlower)
 	mux.Handle("/api/admin/flowers/", middle.Auth(middle.AdminOnly(deleteFlowerHandler)))
 
+	// просмотр заказов (только админ)
+	listOrdersHandler := http.HandlerFunc(h.ListOrders)
+	mux.Handle("/api/admin/orders", middle.Auth(middle.AdminOnly(listOrdersHandler)))
+
 	// запуск сервера
 	// настраиваем сервер с таймаутами
 	srv := &http.Server{

@@ -116,6 +116,12 @@
             </div>
             <button type="submit">Добавить</button>
         </form>
+        
+        <h2 style="font-family: 'Playfair Display', serif; color: var(--burgundy); margin-top: 40px;">Список заказов
+        </h2>
+        <div id="ordersList">
+            <p>Загрузка...</p>
+        </div>
 
         <p id="message"></p>
         <a href="/static/index.html" class="back-link">Вернуться на витрину</a>
@@ -164,6 +170,44 @@
                 document.getElementById('message').style.color = "red";
             }
         });
+        // функция для загрузки списка заказов
+        async function loadOrders() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            try {
+                const response = await fetch('/api/admin/orders', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (response.ok) {
+                    const orders = await response.json();
+                    const ordersList = document.getElementById('ordersList');
+
+                    if (!orders || orders.length === 0) {
+                        ordersList.innerHTML = '<p>Заказов пока нет.</p>';
+                        return;
+                    }
+
+                    ordersList.innerHTML = '';
+                    orders.forEach(o => {
+                        const div = document.createElement('div');
+                        div.className = 'order-card';
+                        div.innerHTML = `
+                            <p><strong>Заказ #${o.id}</strong> от ${o.user_login}</p>
+                            <p>Сумма: ${o.total_price} ₽</p>
+                            <p>Дата: ${o.created_at}</p>
+                        `;
+                        ordersList.appendChild(div);
+                    });
+                }
+            } catch (err) {
+                console.error("Ошибка загрузки заказов", err);
+            }
+        }
+
+        // запускаем загрузку заказов при открытии страницы
+        loadOrders();
     </script>
 </body>
 
