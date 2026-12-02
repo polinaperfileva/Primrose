@@ -153,6 +153,57 @@
                 font-size: 2rem;
             }
         }
+
+        /* стили для корзины */
+        .cart-btn {
+            background-color: var(--burgundy);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            /* спрятана за экраном */
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .cart-panel.open {
+            right: 0;
+            /* выезжает */
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .close-cart {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--burgundy);
+        }
     </style>
 </head>
 
@@ -162,11 +213,25 @@
         <h1>Primrose</h1>
         <div class="auth-buttons">
             <button id="loginBtn">Войти</button>
-            <button id="logoutBth" style="display:none;">Выйти</button>
+            <button id="logoutBtn" style="display:none;">Выйти</button>
             <button id="adminBtn" style="display:none;">Админ-панель</button>
             <button onclick="checkout()">Оформить заказ</button>
         </div>
     </header>
+    <!-- кнопка открытия корзины -->
+    <button class="cart-btn" onclick="toggleCart()">Корзина (<span id="cartCount">0</span>)</button>
+
+    <!-- выезжающая панель корзины -->
+    <div class="cart-panel" id="cartPanel">
+        <span class="close-cart" onclick="toggleCart()">&times;</span>
+        <h2 style="font-family: 'Playfair Display', serif; color: var(--burgundy);">Ваша корзина</h2>
+        <div id="cartItemsList">
+            <p>Корзина пуста</p>
+        </div>
+        <button onclick="checkout()"
+            style="width: 100%; margin-top: 20px; padding: 12px; background: var(--burgundy); color: white; border: none; border-radius: 6px; cursor: pointer;">Оформить
+            заказ</button>
+    </div>
 
     <div class="container">
         <div class="catalog" id="catalog">
@@ -215,11 +280,43 @@
 
 
         let cart = [];
-
+        // купить цветок
         function buyFlower(id) {
             cart.push({ flower_id: id, quantity: 1 });
-            showToast('Цветок добавлен в корзину! Всего в корзине: ' + cart.length);
-            console.log("Корзина:", cart);
+            updateCartUI();
+            showToast('Цветок добавлен в корзину!');
+        }
+
+        function updateCartUI() {
+            const countEl = document.getElementById('cartCount');
+            const listEl = document.getElementById('cartItemsList');
+
+            countEl.innerText = cart.length;
+
+            if (cart.length === 0) {
+                listEl.innerHTML = '<p>Корзина пуста</p>';
+                return;
+            }
+
+            listEl.innerHTML = '';
+            cart.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <span>Цветок ID: ${item.flower_id}</span>
+                    <span style="cursor:pointer; color:red;" onclick="removeFromCart(${index})">Удалить</span>
+                `;
+                listEl.appendChild(div);
+            });
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            document.getElementById('cartPanel').classList.toggle('open');
         }
         // функция для оформления заказа
         async function checkout() {

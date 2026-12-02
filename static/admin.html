@@ -121,6 +121,9 @@
             <button type="submit">Добавить</button>
         </form>
 
+        <h2>Управление цветами</h2>
+        <div id="flowersList" style="margin-bottom: 30px;"></div>
+
         <h2 style="font-family: 'Playfair Display', serif; color: var(--burgundy); margin-top: 40px;">Список заказов
         </h2>
         <div id="ordersList">
@@ -228,6 +231,57 @@
 
         // запускаем загрузку заказов при открытии страницы
         loadOrders();
+        // список цветов для удаления
+        async function loadFlowersForDelete() {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch('/api/flowers');
+                const flowers = await response.json();
+                const list = document.getElementById('flowersList');
+
+                if (!flowers || flowers.length === 0) {
+                    list.innerHTML = '<p>Цветов нет.</p>';
+                    return;
+                }
+
+                list.innerHTML = '';
+                flowers.forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = 'order-card'; 
+                    div.innerHTML = `
+                        <p><strong>${f.name}</strong> (ID: ${f.id})</p>
+                        <button onclick="deleteFlower(${f.id})" style="background: red; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-top: 5px;">Удалить</button>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function deleteFlower(id) {
+            if (!confirm("Вы уверены, что хотите удалить этот цветок?")) return;
+
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch('/api/admin/flowers/' + id, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                if (response.ok) {
+                    alert("Цветок удален!");
+                    loadFlowersForDelete(); // обновляем список
+                } else {
+                    alert("Ошибка удаления");
+                }
+            } catch (err) {
+                alert("Ошибка сети");
+            }
+        }
+
+        // вызываем загрузку цветов при открытии страницы
+        loadFlowersForDelete();
     </script>
 </body>
 
