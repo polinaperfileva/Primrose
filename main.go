@@ -18,7 +18,6 @@ func main() {
 	// подключаемся к базе
 	r := repo.New()
 	defer r.DB.Close()
-	r.DB.Exec("DROP TABLE IF EXISTS order_items, orders, flowers")
 	r.InitTables()
 
 	// создаем обработчики

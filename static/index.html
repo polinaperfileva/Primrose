@@ -196,7 +196,7 @@
                     const card = document.createElement('div');
                     card.className = 'card';
                     card.innerHTML = `
-                        <img src="https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=500&q=80" alt="${f.name}">
+                        <img src="${f.image_url || 'https://via.placeholder.com/300x250?text=Нет+фото'}" alt="${f.name}">
                         <div class="card-content">
                             <h2 class="card-title">${f.name}</h2>
                             <div class="card-price">${f.price} ₽</div>
